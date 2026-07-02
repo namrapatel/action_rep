@@ -1,0 +1,42 @@
+data:
+  root: ~/data/yam/raw                # LeRobot dataset root (set to your path)
+  cache_dir: ~/data/yam/frame_cache   # predecoded frame memmaps; put on fast storage for random reads
+  train_set: MVP_bottle_task_V1
+  test_set: MVP_bottle_test_set
+  cameras: [overhead, wrist_l, wrist_r]
+  image_size: [180, 320]
+  chunk: 16
+
+rep:
+  space: eef        # joint | eef
+  frame: abs        # abs | delta
+  rot: 6d           # 6d | quat | euler | aa | svd9
+
+model:
+  d_model: 256
+  n_enc_layers: 4
+  n_dec_layers: 4
+  n_heads: 8
+  cvae:
+    enabled: false
+    latent_dim: 32
+    kl_weight: 10.0
+
+train:
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  batch_size: 32
+  steps: 40000
+  loss: l1
+  eval_every: 500
+  eval_batches: 40
+  num_workers: 5
+  seed: 0
+  ckpt_dir: ~/scratch/action_rep_ckpts   # per-run subdir: best.pt, latest.pt, step{N}.pt
+  ckpt_every: 2500                        # step interval for snapshot checkpoints
+
+wandb:
+  project: action_rep
+  entity: null      # your wandb entity (username or team); required to read runs back for eval/plots
+  name: eef_abs_6d
+  group: rep_ablation
